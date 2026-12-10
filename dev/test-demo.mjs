@@ -66,6 +66,10 @@ const shoot = async (name) => {
 };
 await waitFor(`!!document.querySelector('[data-agent-card]')`);
 
+check("first visit: the onboarding tour opens automatically", await waitFor(`!!document.querySelector('.tour-card')`, 2000));
+await click(`document.querySelector('.tour-skip')`);
+check("skipping the tour closes it", await waitFor(`!document.querySelector('.tour-card')`, 1000));
+
 check("tab title", (await ev(`document.title`)) === "Axi's ToDo · 示例");
 check('header bar: the brand, with "示例" next to it', (await ev(`document.querySelector('header .brand').textContent`)) === "Axi's ToDo" && (await ev(`document.querySelector('header .demo-tag')?.textContent`)) === "示例");
 check("header bar: a link to the repository", await ev(`(() => { const a = document.querySelector('header a.demo-tag'); return a?.textContent === "GitHub" && a.href === "https://github.com/Axi404/todo" && a.target === "_blank" && a.rel.includes("noopener") })()`));
@@ -117,6 +121,7 @@ check("no fetch / XHR", !requests.some((r) => ["Fetch", "XHR", "WebSocket", "Eve
 
 // ---- a reload restores the original state ----
 await page.reload(); await waitFor(`document.querySelectorAll('[data-agent-card]').length === 5`, 4000);
+check("reload: the tour does not re-open once dismissed", !(await ev(`!!document.querySelector('.tour-card')`)));
 check("reload: back to the original state (the added item is gone, five agent cards again, light / dark follows the system)", !(await ev(`!!${row("测试新加的一条")}`)) && (await ev(`document.querySelectorAll('[data-agent-card]').length`)) === 5 && (await ev(`document.documentElement.dataset.mode`)) === "auto");
 
 // ---- phone ----
