@@ -3,7 +3,7 @@
    From top to bottom: colors and variables, header bar, header animation and the style slider, page layout (sections, cards),
    items and the done animation, hover tools, status pills, agent cards, buttons and inputs, popovers, settings drawer, due dates
    and calendar, recently done (bars, heatmap, two small animations), date picker, check-ins, repeat picker, agent layout, Canvas
-   sync, table of contents, places; phones (below 640px) and touch screens come last so that they override everything above.
+   sync, table of contents, places, onboarding tour; phones (below 640px) and touch screens come last so that they override everything above.
    Hover styles are all wrapped in @media (hover: hover) so they do not stick on touch screens. */
   @font-face { font-family: "Adventor Todo"; src: url("fonts/adventor-todo-regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
   @font-face { font-family: "Adventor Todo"; src: url("fonts/adventor-todo-bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
@@ -697,6 +697,77 @@
   .placerow .meta { font-size: 12px; color: hsl(var(--faint)); white-space: nowrap; text-align: right; }
   .placelist > .input { grid-column: 1 / -1; }
 
+  /* Onboarding tour (components/Tour.js): a spotlight cutout with a dimmed surround, secondary sub-element callouts, and a
+     frosted-glass guide card using the same material as the header bar and settings drawer */
+  html[data-tour="1"] .pop { z-index: 82; pointer-events: none; }
+  html[data-tour="1"] .pop-mask { display: none; }
+  .tour-root { --tour-mask: hsl(240 10% 4% / .44); --tour-ring: hsl(var(--foreground) / .72); --tour-halo: hsl(var(--card) / .82);
+    --tg: var(--card); --thi: .65; --talpha: .97; --tfilter: none; opacity: 0; transition: opacity .22s ease; }
+  .tour-root.ready { opacity: 1; }
+  html[data-mode="dark"] .tour-root { --tour-mask: rgb(0 0 0 / .64); --tour-ring: hsl(0 0% 100% / .62); --tour-halo: hsl(var(--card) / .55);
+    --tg: var(--muted); --thi: .08; }
+  @media (prefers-color-scheme: dark) { html[data-mode="auto"] .tour-root { --tour-mask: rgb(0 0 0 / .64); --tour-ring: hsl(0 0% 100% / .62);
+    --tour-halo: hsl(var(--card) / .55); --tg: var(--muted); --thi: .08; } }
+  @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) { .tour-root { --talpha: .94; --tfilter: blur(20px) saturate(1.2); } }
+  @media (prefers-reduced-transparency: reduce) { .tour-root { --talpha: 1; --tfilter: none; } }
+  .tour-shield { position: fixed; inset: 0; z-index: 80; pointer-events: auto; }
+  .tour-spot { position: fixed; z-index: 81; pointer-events: none; border: 1.5px solid var(--tour-ring);
+    box-shadow: 0 0 0 3px var(--tour-halo), 0 0 0 9999px var(--tour-mask);
+    transition: left .3s cubic-bezier(.22, 1, .36, 1), top .3s cubic-bezier(.22, 1, .36, 1), width .3s cubic-bezier(.22, 1, .36, 1),
+      height .3s cubic-bezier(.22, 1, .36, 1), border-radius .3s ease; }
+  .tour-spot.scrolling, .tour-sub.scrolling { transition: none; }
+  /* Secondary callout frame for the specific sub-element referenced by the active caption beat (e.g. stale badge, pill, egg) */
+  .tour-sub { position: fixed; z-index: 83; pointer-events: none; border: 2px solid hsl(var(--hero-flag));
+    box-shadow: 0 0 0 2px hsl(var(--card) / .85);
+    transition: left .22s cubic-bezier(.22, 1, .36, 1), top .22s cubic-bezier(.22, 1, .36, 1), width .22s cubic-bezier(.22, 1, .36, 1),
+      height .22s cubic-bezier(.22, 1, .36, 1), border-radius .22s ease;
+    animation: tour-sub-in .24s cubic-bezier(.22, 1, .36, 1) both; }
+  .tour-sub::after { content: ""; position: absolute; inset: -3px; border: 1.5px solid hsl(var(--hero-flag) / .75); border-radius: inherit;
+    animation: tour-sub-ping 1.15s cubic-bezier(.2, .7, .3, 1) 2 both; }
+  .tour-tap { position: fixed; z-index: 83; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; pointer-events: none;
+    border: 2px solid hsl(var(--foreground) / .8); background: hsl(var(--foreground) / .12);
+    animation: tour-tap-ping .44s cubic-bezier(.2, .7, .3, 1) both; }
+  .tour-card { position: fixed; z-index: 84; width: 368px; max-width: calc(100vw - 24px); padding: 16px 18px 15px; border-radius: 16px;
+    border: 1px solid hsl(var(--border)); background: hsl(var(--tg) / var(--talpha));
+    -webkit-backdrop-filter: var(--tfilter); backdrop-filter: var(--tfilter);
+    box-shadow: inset 0 1px 0 hsl(0 0% 100% / var(--thi)), 0 0 0 1px hsl(var(--border) / .35),
+      0 22px 46px -14px rgb(0 0 0 / .24), 0 8px 18px -8px rgb(0 0 0 / .1);
+    transition: left .32s cubic-bezier(.22, 1, .36, 1), top .32s cubic-bezier(.22, 1, .36, 1); }
+  .tour-arrow { position: absolute; width: 10px; height: 10px; background: hsl(var(--tg)); transform: rotate(45deg); pointer-events: none; }
+  .tour-card.side-bottom .tour-arrow { top: -5.5px; margin-left: -5px; border-top: 1px solid hsl(var(--border)); border-left: 1px solid hsl(var(--border)); clip-path: polygon(0 0, 100% 0, 0 100%); }
+  .tour-card.side-top .tour-arrow { bottom: -5.5px; margin-left: -5px; border-right: 1px solid hsl(var(--border)); border-bottom: 1px solid hsl(var(--border)); clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+  .tour-card.side-left .tour-arrow { right: -5.5px; margin-top: -5px; border-top: 1px solid hsl(var(--border)); border-right: 1px solid hsl(var(--border)); clip-path: polygon(0 0, 100% 0, 100% 100%); }
+  .tour-card.side-right .tour-arrow { left: -5.5px; margin-top: -5px; border-bottom: 1px solid hsl(var(--border)); border-left: 1px solid hsl(var(--border)); clip-path: polygon(0 0, 0 100%, 100% 100%); }
+  .tour-head { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+  .tour-step { font-size: 12px; color: hsl(var(--faint)); letter-spacing: .4px; }
+  .tour-skip, .tour-replay { border: 0; background: transparent; padding: 2px 6px; border-radius: 6px; font-size: 12.5px; color: hsl(var(--faint)); cursor: pointer; white-space: nowrap; }
+  .tour-skip { margin-right: -6px; }
+  @media (hover: hover) { .tour-skip:hover, .tour-replay:hover { background: hsl(var(--secondary)); color: hsl(var(--foreground)); } }
+  .tour-title { margin: 0; font-size: 1.05em; font-weight: 700; line-height: 1.4; }
+  /* Timed caption beats: mirrors the TOC's sliding vertical bar; clicking any beat jumps to and replays that cue */
+  .tour-beats { position: relative; display: flex; flex-direction: column; gap: 3px; margin-top: 9px; padding-left: 11px; border-left: 1px solid hsl(var(--border)); }
+  .tour-beat-ind { position: absolute; left: -1px; top: 0; width: 2px; border-radius: 1px; background: var(--accent);
+    transition: transform .26s cubic-bezier(.22, 1, .36, 1), height .26s cubic-bezier(.22, 1, .36, 1); }
+  .tour-beat { position: relative; display: block; width: 100%; border: 0; background: transparent; padding: 5px 8px 6px; border-radius: 7px;
+    text-align: left; font-size: 13px; line-height: 1.55; color: hsl(var(--faint)); cursor: pointer; overflow: hidden;
+    transition: color .2s ease, background-color .2s ease; }
+  @media (hover: hover) { .tour-beat:hover { color: hsl(var(--foreground)); } }
+  .tour-beat.past { color: hsl(var(--muted-foreground)); }
+  .tour-beat.on { color: hsl(var(--foreground)); background: hsl(var(--secondary) / .72); }
+  .tour-beat-bar { position: absolute; left: 8px; right: 8px; bottom: 0; height: 1.5px; border-radius: 1px; background: hsl(var(--foreground) / .32);
+    transform-origin: 0 50%; animation: tour-beat-fill var(--dur, 3400ms) linear both; }
+  .tour-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 13px; }
+  .tour-dots { display: flex; align-items: center; gap: 5px; }
+  .tour-dot { width: 5px; height: 5px; border-radius: 999px; background: hsl(var(--border)); transition: width .22s ease, background-color .22s ease; }
+  .tour-dot.done { background: hsl(var(--foreground) / .35); }
+  .tour-dot.on { width: 16px; background: var(--accent); }
+  .tour-actions { display: flex; align-items: center; gap: 6px; flex: none; }
+  .tour-btn { height: 31px; padding: 0 12px; font-size: 13px; white-space: nowrap; }
+  @keyframes tour-sub-in { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+  @keyframes tour-sub-ping { from { inset: -2px; opacity: .9; } to { inset: -10px; opacity: 0; } }
+  @keyframes tour-tap-ping { from { transform: scale(.45); opacity: .95; } to { transform: scale(1.9); opacity: 0; } }
+  @keyframes tour-beat-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
   /* ---------- Phones (below 640px) ----------
      Principle: more items and fewer boxes per screen. Only 14px of side margin; status pills show only their icon; every row
      always has a ✎ on the right; the header bar is a single line; popovers rise from the bottom of the screen; month calendar
@@ -814,6 +885,8 @@
     .item .tools .tool { padding: 8px; margin: -8px -8px -8px -4px; }
     .cal-head .tool { min-width: 36px; min-height: 34px; font-size: 15px; }
     .placerow .tool, .secrow .tool { min-width: 34px; min-height: 34px; }
+    .tour-card { padding: 14px 16px 13px; border-radius: 15px; }
+    .tour-btn { height: 34px; padding: 0 13px; font-size: 13.5px; }
     .toast { bottom: calc(20px + env(safe-area-inset-bottom)); max-width: calc(100vw - 32px); }
   }
   @keyframes sheet-in { from { transform: translateY(100%); } }
@@ -824,9 +897,11 @@
   @keyframes mask-out { to { opacity: 0; } }
   @media (prefers-reduced-motion: reduce) {
     .pop, .pop.sheet, .pop-mask, .pop > .opt, .pop > .ask, .pop > .pk, .pop > .rp, .card.agent.arrive,
-    .pill .ants rect, .pill .gear, .pill .gear .si, .pop .opt.s-agent .si, .ag-done.slide .lbl { animation: none !important; }
+    .pill .ants rect, .pill .gear, .pill .gear .si, .pop .opt.s-agent .si, .ag-done.slide .lbl,
+    .tour-sub, .tour-sub::after, .tour-tap, .tour-beat-bar { animation: none !important; }
     .card.agent.g, .card.agent.g.tilting { transform: none; transition: none; }
     .ag-done .knob, .ag-done.slide .fill, .ag-done.hold { transition: none; }
+    .tour-root, .tour-spot, .tour-sub, .tour-card, .tour-dot, .tour-beat-ind { transition: none; }
     .pill.handoff::after { content: none; }
   }
   /* Touch screens (phones in portrait or landscape, tablets) and narrow screens: inputs are at least 16px. Below that, iPhone

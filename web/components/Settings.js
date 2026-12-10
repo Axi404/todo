@@ -17,7 +17,7 @@ import { sections } from "../lib/model.js";
 // custom CSS.
 // Changes are saved right away (a Range once it stops moving)
 export function Settings({ shown }) {
-  const { doc, setUi, act } = useBoard();
+  const { doc, setUi, act, startTour } = useBoard();
   const t = doc.theme || {};
   const close = () => setUi({ settings: false });
   return html`<div class=${`drawer-mask ${shown ? "on" : ""}`} onClick=${close}></div>
@@ -65,6 +65,8 @@ export function Settings({ shown }) {
     <div class="row" style="margin-top:10px"><button class="btn" onClick=${() => setUi({ settings: false, editMode: true })}>编辑布局</button></div>
     <h4>自定义 CSS</h4>
     <${CustomCss} value=${t.customCss} />
+    <h4>引导</h4>
+    <div class="row" style="margin-top:8px"><button class="btn" onClick=${startTour}>重新查看新手引导</button></div>
   </aside>`;
 }
 

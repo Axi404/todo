@@ -11,5 +11,6 @@ import { createContext, useContext } from "../vendor/preact-htm.js";
 //   pop, setPop    the popover; openPop(kind, id, el, extra) opens one (or closes it if the same one is already open)
 //   locate(id)     finds the item in its card, scrolls there and highlights it (clicking an entry in the calendar or
 //                  "recently done")
+//   startTour()    opens the spotlight onboarding tour (using temporary preview data if the board is empty)
 export const Ctx = createContext(null);
 export const useBoard = () => useContext(Ctx);
