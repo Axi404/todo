@@ -133,6 +133,14 @@ test("static build: only what the browser needs, and every import resolves", () 
     assert.match(html, /href="\/web\/styles\.css"/);
     assert.ok(!html.includes('src="/main.js"'));
     assert.throws(() => build(site), /not empty/, "refuses to write into a directory that is not empty");
+    // Relative base (for GitHub Pages project subpath and custom domain alike)
+    const relSite = join(out, "rel");
+    const relFiles = build(relSite, undefined, { base: "./" });
+    assert.deepEqual([...relFiles].sort(), [...files].sort(), "relative build writes the same files including icons");
+    const relHtml = readFileSync(join(relSite, "index.html"), "utf8");
+    assert.match(relHtml, /src="\.\/demo\/main\.js"/);
+    assert.match(relHtml, /href="\.\/web\/styles\.css"/);
+    assert.match(relHtml, /href="\.\/favicon\.svg"/);
   } finally { rmSync(out, { recursive: true, force: true }); }
 });
 
